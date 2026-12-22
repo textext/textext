@@ -54,7 +54,7 @@ class LogFileMessage(object):
         try:
             return self.info[item]
         except KeyError:
-            raise KeyError('Item {item} was not found.', format(item=item))
+            raise KeyError(f'Item {item} was not found.')
 
     def __setitem__(self, key, value):
         self.info[key] = value
