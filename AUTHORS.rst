@@ -16,6 +16,7 @@ went into the development of the project.
 - Alexander Blinne
 - Antonio Russo
 - Brian Clarke
+- David Burghoff
 - dongguaguaguagua@github
 - Frank Skarman
 - Florent Becker
