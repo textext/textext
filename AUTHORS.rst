@@ -16,6 +16,7 @@ went into the development of the project.
 - Alexander Blinne
 - Antonio Russo
 - Brian Clarke
+- David Burghoff
 - dongguaguaguagua@github
 - Frank Skarman
 - Florent Becker
@@ -32,3 +33,4 @@ went into the development of the project.
 - veltsov@github
 - Vladislav Gavryusev
 - xuestrange@github
+- Vasil Yordanov (Landflier@github)

@@ -36,6 +36,44 @@ import traceback
 from .errors import TexTextCommandFailed
 from textext.utility import SuppressStream
 
+# Patch macOS bug on Inkscape 1.4.3 and 1.4.4
+# https://gitlab.com/inkscape/inkscape/-/work_items/6250
+# https://github.com/burghoff/Scientific-Inkscape/commit/552608bf7e41ce23a546ca65e9d93b8e955c3622#diff-8e4d0d5a3f8e8a9c44f43e29624a777c8e53d85d968196918ff4845538353b0e
+# by David Burghoff
+if sys.platform == "darwin":
+    import importlib.machinery
+
+    class _PatchedSourceLoader:
+        def __init__(self, src, origin):
+            self.src, self.origin = src, origin
+
+        def create_module(self, spec):
+            return None  # default module creation
+
+        def exec_module(self, module):
+            exec(compile(self.src, self.origin, "exec"), module.__dict__)
+
+    class _GioUnixOverrideFinder:
+        NAME = "gi.overrides.GioUnix"
+        OLD = "< (2, 86):"
+        NEW = '< (2, 86) and hasattr(GioUnix, "DesktopAppInfo"):'
+
+        def find_spec(self, fullname, path, target=None):
+            if fullname != self.NAME:
+                return None
+            real = importlib.machinery.PathFinder.find_spec(fullname, path)
+            try:
+                with open(real.origin, encoding="utf-8") as f:
+                    src = f.read()
+            except (AttributeError, TypeError, OSError):
+                return None  # not found or unreadable: leave it to the normal import
+            if self.OLD not in src:
+                return None  # already fixed upstream: use the real file as-is
+            loader = _PatchedSourceLoader(src.replace(self.OLD, self.NEW, 1), real.origin)
+            return importlib.machinery.ModuleSpec(fullname, loader, origin=real.origin)
+
+    sys.meta_path.insert(0, _GioUnixOverrideFinder())
+
 
 class AskText(object):
     """GUI for editing TexText objects"""
@@ -462,6 +500,21 @@ def load_asktext_gtk(use_gtk_source=None):
     """
     import gi
     gi.require_version("Gtk", "3.0")
+
+    # Inkscape shows a spurious "Inkscape has received additional data from the
+    # script executed" dialog whenever an extension writes ANYTHING to stderr -
+    # even a harmless warning on a clean exit. On newer PyGObject (Python 3.12+,
+    # e.g. Ubuntu 26.04) the gi.repository imports below emit a
+    # PyGIDeprecationWarning to stderr at override-load time, e.g. "GLib.
+    # unix_signal_add_full is deprecated; use GLibUnix.signal_add_full instead".
+    # Ignoring the whole category here - before those imports, which is where it
+    # fires - keeps every current and future gi deprecation warning out of the
+    # stderr Inkscape inspects (this also covers the Gtk.Dialog case patched
+    # piecemeal in #475). See #496.
+    warnings.filterwarnings(
+        "ignore",
+        category=getattr(gi, "PyGIDeprecationWarning", DeprecationWarning),
+    )
 
     # The import statement
     # from gi.repository import Gtk

@@ -24,7 +24,9 @@ jobs:
         sudo add-apt-repository --yes ppa:inkscape.dev/stable
         sudo apt update
         sudo apt install -y texlive-latex-base texlive-fonts-recommended texlive-lang-cyrillic cm-super
-        sudo apt install inkscape
+        sudo apt install -y inkscape
+        sudo apt install -y python3-gi
+        sudo apt install -y gir1.2-gtk-3.0
         # Needed for xmllint:
         sudo apt install libxml2-utils
         python -m pip install --upgrade pip
