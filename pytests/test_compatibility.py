@@ -133,10 +133,12 @@ def images_are_same(png1, png2, fuzz="0%", size_abs_tol=10, size_rel_tol=0.005, 
 
     if proc.returncode in [0, 1]:
         try:
+            print("\n====")
+            print(stderr)
+            print(type(stderr))
+            print("====")
             diff_pixels = int(stderr.decode("utf-8"))
         except (ValueError, AttributeError):
-            print(stderr)
-            type(stderr)
             return False, "Can't parse `compare` output"
 
         if diff_pixels > pixel_diff_abs_tol:
