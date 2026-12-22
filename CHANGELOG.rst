@@ -1,3 +1,10 @@
+Version 1.13.1 (2026-12-22)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Fixed (Mac): TexText does not launch under Inkscape 1.4.3 and 1.4.4 (:issue:`484`) and (:issue:`494`)
+- Fixed: Annoying gi deprecation warnings (:issue:`496`)
+- Fixed: Fraction bar moves to the top-left corner when using recent typst versions (:issue:`500`)
+
+
 Version 1.13.0 (2026-01-06)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 - Fixed (Windows): TexText does not work on Inkscape 1.4.3 (:issue:`483`)
